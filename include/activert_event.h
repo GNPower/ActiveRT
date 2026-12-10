@@ -4,8 +4,8 @@
 *   @file       activert_event.h
 *   @brief      Event Pool API
 *   @author     Graham N. Power
-*   @date       2025-11-01
-*   @version    1.0.0
+*   @date       2026-12-02
+*   @version    1.0.1
 *
 *   Revision History:
 *
@@ -16,6 +16,7 @@
 *   0.3.0   gnp     2025-11-29  ISR-safe alloc and free declarations
 *   0.5.0   gnp     2025-12-27  Pool statistics accessors and reset
 *   1.0.0   gnp     2026-02-28  ACTIVERT_EVENT_POOL_DEFINE/INIT static allocation macros
+*   1.0.1   gnp     2026-12-02  Pool storage 8-byte aligned (was misaligned at -Os)
 *
 *******************************************************************************/
 
@@ -315,7 +316,8 @@ void activert_event_pool_print_stats(activert_event_pool_t* pool);
  * array declarator without introducing a VLA interpretation on some
  * compilers, so a suppression is used instead. */
 #define ACTIVERT_EVENT_POOL_DEFINE(pool_name, event_type, count, policy) \
-    static uint8_t pool_name##_memory[(count)][sizeof(event_type)];      \
+    static uint8_t pool_name##_memory[(count)][sizeof(event_type)]       \
+        __attribute__((aligned(8)));                                     \
     static uint8_t pool_name##_bitmap[((count) + 7U) / 8U];              \
     static activert_event_pool_t pool_name##_struct;                     \
     static activert_event_pool_t* pool_name = NULL;
