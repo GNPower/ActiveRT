@@ -34,10 +34,10 @@ evt->value    = 42;
 activert_active_post(my_ao, &evt->base);
 ```
 
-`activert_event_pool_alloc` takes the pool's internal mutex before
-scanning the bitmap, so it is safe to call from multiple tasks
-simultaneously. It must **not** be called from an ISR, instead use the
-`_from_isr` variant.
+`activert_event_pool_alloc` scans and updates the bitmap inside a
+critical section (`taskENTER_CRITICAL`), so it is safe to call from
+multiple tasks simultaneously. It must **not** be called from an ISR,
+instead use the `_from_isr` variant.
 
 ---
 
@@ -61,8 +61,10 @@ void MY_IRQHandler(void)
 }
 ```
 
-`activert_event_pool_alloc_from_isr` uses `taskENTER_CRITICAL_FROM_ISR`
-instead of a mutex take, making it safe at interrupt priority. The
+`activert_event_pool_alloc_from_isr` uses `taskENTER_CRITICAL_FROM_ISR`,
+the ISR-safe form of the same critical section, making it safe at
+interrupt priority. Both forms mask interrupts, so task and ISR
+allocations from the same pool exclude each other. The
 `woken` flag is set by `activert_active_post_from_isr` if the post
 unblocked a higher-priority task; `portYIELD_FROM_ISR` ensures the
 scheduler runs immediately at ISR exit in that case.

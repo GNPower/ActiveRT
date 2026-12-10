@@ -124,6 +124,9 @@ Icon
 *~
 .nfs*
 
+# ---- Editor backup files (draw.io, etc.) ----
+*.bkp
+
 # ---- Static analysis output ----
 *.plist
 compile_commands.json.bak

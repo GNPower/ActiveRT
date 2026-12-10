@@ -48,8 +48,11 @@
  * @param policy        Overflow policy
  * @return              Pointer to initialized pool, or NULL on error
  *
+ * pool_memory must be aligned for the event type. A plain uint8_t array is
+ * only guaranteed 1-byte alignment, so declare it with ACTIVERT_ALIGNED(8).
+ *
  * Example:
- *   static uint8_t pool_mem[16][sizeof(my_event_t)];
+ *   static ACTIVERT_ALIGNED(8) uint8_t pool_mem[16][sizeof(my_event_t)];
  *   activert_event_pool_t* pool = activert_event_pool_create(
  *       "my_pool", pool_mem, sizeof(my_event_t), 16,
  *       ACTIVERT_POOL_OVERFLOW_DROP
@@ -77,7 +80,8 @@ activert_event_pool_t* activert_event_pool_create(
  *
  * @param pool          Pre-allocated pool struct to initialize
  * @param name          Pool name (for debugging, can be NULL if names disabled)
- * @param pool_memory   Pre-allocated memory for events
+ * @param pool_memory   Pre-allocated memory for events, aligned for the event
+ *                      type (declare it with ACTIVERT_ALIGNED(8))
  * @param bitmap        Pre-allocated bitmap for allocation tracking
  * @param event_size    Size of each event in bytes
  * @param pool_size     Number of events in pool
@@ -315,11 +319,10 @@ void activert_event_pool_print_stats(activert_event_pool_t* pool);
  * use in the first array dimension cannot be further parenthesised in an
  * array declarator without introducing a VLA interpretation on some
  * compilers, so a suppression is used instead. */
-#define ACTIVERT_EVENT_POOL_DEFINE(pool_name, event_type, count, policy) \
-    static uint8_t pool_name##_memory[(count)][sizeof(event_type)]       \
-        __attribute__((aligned(8)));                                     \
-    static uint8_t pool_name##_bitmap[((count) + 7U) / 8U];              \
-    static activert_event_pool_t pool_name##_struct;                     \
+#define ACTIVERT_EVENT_POOL_DEFINE(pool_name, event_type, count, policy)                \
+    static ACTIVERT_ALIGNED(8) uint8_t pool_name##_memory[(count)][sizeof(event_type)]; \
+    static uint8_t pool_name##_bitmap[((count) + 7U) / 8U];                             \
+    static activert_event_pool_t pool_name##_struct;                                    \
     static activert_event_pool_t* pool_name = NULL;
 
 /**

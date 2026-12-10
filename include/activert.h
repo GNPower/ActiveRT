@@ -38,9 +38,9 @@ extern "C"
 
 #define ACTIVERT_VERSION_MAJOR 1
 #define ACTIVERT_VERSION_MINOR 2
-#define ACTIVERT_VERSION_PATCH 0
+#define ACTIVERT_VERSION_PATCH 1
 
-#define ACTIVERT_VERSION_STRING "1.2.0"
+#define ACTIVERT_VERSION_STRING "1.2.1"
 
 /*******************************************************************************
 * Core Includes (Order matters - dependencies)

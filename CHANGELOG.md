@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [1.2.1] - 2026-12-10
+
+### Added
+
+- `ACTIVERT_ALIGNED(n)` portable alignment macro in `activert_config.h`. It expands to `__attribute__((aligned(n)))` on GCC/Clang, `__declspec(align(n))` on MSVC and `_Alignas(n)` on other C11 compilers. A compiler without any of these can supply its own definition in `activert_user_config.h`.
+
+### Fixed
+
+- `ACTIVERT_EVENT_POOL_DEFINE` declared pool storage as a plain `uint8_t` array, which is only guaranteed 1-byte alignment. At `-Os` the compiler could place it at an address that misaligned the events carved from it. The storage is now declared with `ACTIVERT_ALIGNED(8)`.
+- The `activert_event_pool_create()` example declared caller-provided pool memory the same misaligned way. It now uses `ACTIVERT_ALIGNED(8)`, and the `activert_event_pool_create()` and `activert_event_pool_init_static()` documentation states the alignment requirement.
+- The user guide showed a stale `ACTIVERT_EVENT_POOL_DEFINE` expansion with unaligned storage. `helper_macros.md` now shows the real expansion and an aligned `activert_event_pool_init_static()` example, `pool_concepts.md` explains the alignment, and `configuration.md` lists `ACTIVERT_ALIGNED(n)` under Platform Overrides.
+- The documentation still described the per-pool FreeRTOS mutex that `1.1.0` replaced with critical sections. `helper_macros.md`, `pool_concepts.md`, `pool_allocation.md`, `README.md` and the `ao_life` and `event_life` diagrams now describe the critical sections. `installation.md` no longer lists `configUSE_MUTEXES` as a requirement. The pool RAM footprint in `pool_concepts.md` drops the mutex storage and gives the measured control block size, 52 bytes on a 32-bit target with the default configuration.
+
+---
+
 ## [1.2.0] - 2026-08-30
 
 ### Added

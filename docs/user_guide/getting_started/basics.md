@@ -109,7 +109,7 @@ dispatch handler, which never runs concurrently with itself.
 Every Active Object goes through the same lifecycle:
 
 ```{figure} ../../img/ao_life.png
-:alt: Active Object lifecycle - allocate storage, create queue and mutex, dispatch ACTIVERT_INIT_SIG, normal operation, call activert_active_stop(), dispatch ACTIVERT_TERM_SIG, task self-deletes
+:alt: Active Object lifecycle - allocate storage, create task and queue, dispatch ACTIVERT_INIT_SIG, normal operation, call activert_active_stop(), dispatch ACTIVERT_TERM_SIG, task self-deletes
 :align: center
 :figclass: diagram-invertible
 ```

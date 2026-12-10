@@ -1,6 +1,15 @@
 Changelog
 =========
 
+v1.2.1 (2026-12-10)
+--------------------
+
+- Fixed: ``ACTIVERT_EVENT_POOL_DEFINE`` pool storage was a plain ``uint8_t`` array with only 1-byte alignment, which could misalign events at ``-Os``. It is now 8-byte aligned
+- ``ACTIVERT_ALIGNED(n)`` portable alignment macro (GCC/Clang, MSVC, C11 ``_Alignas``), overridable in ``activert_user_config.h``
+- The ``activert_event_pool_create`` example now aligns caller-provided pool memory and documents the requirement
+- Documentation: the Helper Macros page shows the real ``ACTIVERT_EVENT_POOL_DEFINE`` expansion and an aligned ``activert_event_pool_init_static`` example, and ``ACTIVERT_ALIGNED`` is listed under Platform Overrides
+- Documentation: removed the stale per-pool FreeRTOS mutex (replaced by critical sections in 1.1.0) from the user guide, README and diagrams, dropped ``configUSE_MUTEXES`` from the installation requirements, and corrected the pool RAM footprint
+
 v1.2.0 (2026-08-30)
 --------------------
 

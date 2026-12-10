@@ -46,7 +46,7 @@
         <mxCell id="H808bwSyat2_ZBuaImIY-18" edge="1" parent="1" source="H808bwSyat2_ZBuaImIY-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" target="H808bwSyat2_ZBuaImIY-2">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="H808bwSyat2_ZBuaImIY-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="bitmap allocation, mutex protected" vertex="1">
+        <mxCell id="H808bwSyat2_ZBuaImIY-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="bitmap allocation, critical-section protected" vertex="1">
           <mxGeometry height="30" width="190" x="440" y="205" as="geometry" />
         </mxCell>
         <mxCell id="H808bwSyat2_ZBuaImIY-19" edge="1" parent="1" source="H808bwSyat2_ZBuaImIY-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" target="H808bwSyat2_ZBuaImIY-3">

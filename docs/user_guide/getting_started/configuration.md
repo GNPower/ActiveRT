@@ -79,6 +79,7 @@ which are correct for most targets.
 | `ACTIVERT_PRINTF` | `printf` | Output function used for debug and statistics printing. Redirect to your UART logger if needed. |
 | `ACTIVERT_CLI_PRINTF` | `printf` | Output function used by CLI commands. Typically your embedded CLI's print function. |
 | `ACTIVERT_CLI_GET_TOKEN(args, n)` | `NULL` | Argument extractor for your embedded CLI library. **Required** when `ACTIVERT_ENABLE_CLI=1`. |
+| `ACTIVERT_ALIGNED(n)` | Compiler-specific | Aligns a variable to `n` bytes, used for event pool storage. Defaults to `__attribute__((aligned(n)))` on GCC/Clang, `__declspec(align(n))` on MSVC and `_Alignas(n)` on other C11 compilers. Define it yourself only for a compiler that supports none of these. |
 
 ---
 
