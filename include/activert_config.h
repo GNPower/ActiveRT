@@ -158,6 +158,22 @@
     #define ACTIVERT_COMPILER_BARRIER() ((void)0)
 #endif
 
+/* Minimum alignment for a variable declaration. Place it before the type,
+ * e.g. `static ACTIVERT_ALIGNED(8) uint8_t buf[64];`, the one position that
+ * GCC/Clang attributes, MSVC __declspec and C11 _Alignas all accept. Define
+ * ACTIVERT_ALIGNED in activert_user_config.h to support another compiler. */
+#ifndef ACTIVERT_ALIGNED
+    #if defined(__GNUC__) || defined(__clang__)
+        #define ACTIVERT_ALIGNED(n) __attribute__((aligned(n)))
+    #elif defined(_MSC_VER)
+        #define ACTIVERT_ALIGNED(n) __declspec(align(n))
+    #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
+        #define ACTIVERT_ALIGNED(n) _Alignas(n)
+    #else
+        #error "Unsupported compiler: define ACTIVERT_ALIGNED in activert_user_config.h."
+    #endif
+#endif
+
 /* Memory allocation */
 #define ACTIVERT_MALLOC(size) pvPortMalloc(size)
 #define ACTIVERT_FREE(ptr)    vPortFree(ptr)

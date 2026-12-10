@@ -13,7 +13,6 @@ The following FreeRTOS configuration options must be enabled in your
 
 ```c
 #define configSUPPORT_STATIC_ALLOCATION  1   /* always required */
-#define configUSE_MUTEXES                1   /* event pool thread-safety */
 #define configUSE_QUEUE_SETS             1   /* multi-queue and notification AOs */
 #define configUSE_TASK_NOTIFICATIONS     1   /* notification AOs */
 ```

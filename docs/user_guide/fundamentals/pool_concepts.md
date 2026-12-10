@@ -26,23 +26,29 @@ Static storage:
   ┌──────────────────────────────────────────────────┐
   │  uint8_t  storage[8 * sizeof(my_event_t)]        │  <- event array
   │  uint8_t  bitmap[1]   (8 bits, 1 per slot)       │  <- allocation map
-  │  StaticSemaphore_t mutex_cb                      │  <- FreeRTOS mutex
   │  activert_event_pool_t control block             │  <- pool metadata
   └──────────────────────────────────────────────────┘
 
 bitmap: 0b00101001   →  slots 0, 3, 5 allocated; 1, 2, 4, 6, 7 free
 ```
 
+The event array is declared `ACTIVERT_ALIGNED(8)`. Each slot is handed out
+as a `my_event_t*`, so the array has to be aligned for that type and not
+just for `uint8_t`. See [Helper Macros](helper_macros.md) for the full
+declaration.
+
 `activert_event_pool_alloc` finds the first zero bit, sets it, and returns
 a pointer to that slot. `activert_event_pool_free` clears the bit. Both
 operations take O(1) time, bounded by the number of bytes in the bitmap
 (at most `pool_size / 8` bytes to scan).
 
-The pool also holds a FreeRTOS mutex that makes alloc and free thread-safe
-from any task context, as well as `_from_isr` variants which use critical
-sections to ensure interrupt-safe alloc and free. There are also optional
-statistics counters provided to track pool usage which can be enabled via
-`ACTIVERT_ENABLE_STATS`.
+Alloc and free are made thread-safe with an interrupt-masking critical
+section around the bitmap update, in both the task-context functions and
+the `_from_isr` variants. Because both paths mask interrupts, a pool can
+be shared freely between tasks and ISRs. The critical section only covers
+the bitmap scan and update, so it is short and bounded. There are also
+optional statistics counters provided to track pool usage which can be
+enabled via `ACTIVERT_ENABLE_STATS`.
 
 ---
 
@@ -98,14 +104,19 @@ to verify.
 The total RAM used by a pool:
 
 ```text
-sizeof(activert_event_pool_t)           <- control block (~40 bytes)
+sizeof(activert_event_pool_t)           <- control block
 + event_size * capacity                 <- event storage
 + ceil(capacity / 8)                    <- bitmap
-+ sizeof(StaticSemaphore_t)             <- FreeRTOS mutex storage
 ```
 
-Example: 16 slots of a 24-byte event type on a 32-bit target:
+On a 32-bit target the control block is 52 bytes with the default
+configuration, or 24 bytes with `ACTIVERT_ENABLE_STATS` and
+`ACTIVERT_ENABLE_NAMES` both disabled. The 8-byte alignment of the event
+storage can add up to 7 bytes of padding in front of it.
+
+Example: 16 slots of a 24-byte event type on a 32-bit target, default
+configuration:
 
 ```text
-40 + (24 × 16) + 2 + ~80  =  ~506 bytes total
+52 + (24 × 16) + 2  =  438 bytes total
 ```

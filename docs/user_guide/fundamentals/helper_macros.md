@@ -18,22 +18,28 @@ Declares static storage and the pool handle. Must appear at **file scope**
 ACTIVERT_EVENT_POOL_DEFINE(my_pool, my_event_t, 8, ACTIVERT_POOL_OVERFLOW_DROP);
 ```
 
-Expands to approximately:
+Expands to:
 
 ```c
-static uint8_t              _my_pool_storage[8 * sizeof(my_event_t)];
-static uint8_t              _my_pool_bitmap[1];          /* ceil(8/8) bytes */
-static StaticSemaphore_t    _my_pool_mutex_cb;
-static activert_event_pool_t _my_pool_obj;
-activert_event_pool_t       *my_pool = NULL;             /* the public handle */
+static ACTIVERT_ALIGNED(8) uint8_t my_pool_memory[8][sizeof(my_event_t)];
+static uint8_t                     my_pool_bitmap[1];   /* ceil(8/8) bytes */
+static activert_event_pool_t       my_pool_struct;
+static activert_event_pool_t*      my_pool = NULL;      /* the public handle */
 ```
 
 The `my_pool` identifier is the handle used in all subsequent API calls.
 It is `NULL` until `ACTIVERT_EVENT_POOL_INIT` is called.
 
+The event storage is declared `ACTIVERT_ALIGNED(8)` because a plain
+`uint8_t` array only guarantees 1-byte alignment. Without this, the
+compiler is free to place pool memory at an address that misaligns
+the event's pointer and `uint32_t` fields.
+
 ### `ACTIVERT_EVENT_POOL_INIT`
 
-Creates the FreeRTOS mutex and initialises the pool control block.
+Initialises the pool control block, clears the allocation bitmap and
+registers the pool with the statistics registry (when
+`ACTIVERT_ENABLE_STATS` is enabled). It creates no FreeRTOS objects.
 Must be called **inside a function** (eg. from a startup task).
 The arguments must match those given to `DEFINE` exactly.
 
@@ -138,3 +144,16 @@ multi-queue AOs, notification AOs, or AOs with application-specific
 extended control blocks, use the lower-level `activert_active_create_static`
 and `activert_event_pool_init_static` functions directly. These give you
 full control over storage layout at the cost of more verbose setup code.
+
+When you declare pool storage yourself, declare the event array with
+`ACTIVERT_ALIGNED(8)`, exactly as `ACTIVERT_EVENT_POOL_DEFINE` does. The
+same applies to memory passed to `activert_event_pool_create`:
+
+```c
+static ACTIVERT_ALIGNED(8) uint8_t pool_mem[16][sizeof(my_event_t)];
+static uint8_t                     pool_bitmap[(16 + 7) / 8];
+static activert_event_pool_t       pool_struct;
+
+activert_event_pool_init_static(&pool_struct, "my_pool", pool_mem, pool_bitmap,
+                                sizeof(my_event_t), 16, ACTIVERT_POOL_OVERFLOW_DROP);
+```

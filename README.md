@@ -40,7 +40,7 @@ Detailed documentation can be found at [ReadTheDocs](https://activert.readthedoc
 ISR / Task
     |
     v  activert_event_pool_alloc()
- Event Pool ---- bitmap allocation, mutex-protected
+ Event Pool ---- bitmap allocation, critical-section protected
     |
     v  activert_active_post()
  Queue Set ------ fair priority scheduling across queues
